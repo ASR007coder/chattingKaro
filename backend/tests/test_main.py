@@ -25,7 +25,7 @@ def test_health_endpoint():
 
     assert data["status"] == "healthy"
     assert data["dependencies"]["database"] == "healthy"
-    assert data["dependencies"]["redis"] == "not_configured"
+    assert data["dependencies"]["redis"] == "healthy"
 
 
 

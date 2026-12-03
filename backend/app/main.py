@@ -1,34 +1,46 @@
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI
 from sqlalchemy import text
 
 from backend.app.database.connection import engine
+from backend.app.database.redis import (
+    check_redis_connection,
+    close_redis_connection,
+)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """
-    Runs when the application starts and shuts down.
-    """
 
-    # Startup: verify database connectivity
+    # Startup: check SQLite
     try:
         with engine.connect() as connection:
             connection.execute(text("SELECT 1"))
 
-        print("Database connection successful.")
+        print("SQLite connection successful.")
 
     except Exception:
-        print("Database connection failed.")
+        print("SQLite connection failed.")
+        raise
+
+    # Startup: check Redis
+    try:
+        await check_redis_connection()
+        print("Redis connection successful.")
+
+    except Exception:
+        print("Redis connection failed.")
         raise
 
     yield
 
-    # Shutdown: release database resources
+    # Shutdown
+    await close_redis_connection()
     engine.dispose()
-    print("Database connections closed.")
+
+    print("Application resources closed.")
 
 
 app = FastAPI(
@@ -39,7 +51,6 @@ app = FastAPI(
 )
 
 
-# Register routers
 from backend.app.routers.health import router as health_router
 
 app.include_router(health_router)
