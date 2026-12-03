@@ -1,0 +1,15 @@
+
+# Database
+DATABASE_URL=sqlite:///./chattingkaro.db
+
+# Redis
+REDIS_URL=redis://localhost:6379/0
+
+# Application security
+SECRET_KEY=your_secret_key_here
+
+# CAPTCHA
+CAPTCHA_SECRET_KEY=your_captcha_secret_here
+
+# Admin configuration
+ADMIN_SECRET_CONFIGURATION=your_admin_secret_here
